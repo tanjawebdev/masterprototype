@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ENIAC Output Monitor Prototype — Interactive visual tribute to the six ENIAC women programmers">
+  <title>ENIAC Output Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Output Monitor Canvas -->
+  <main id="output-monitor">
+    <canvas id="canvas"></canvas>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <div id="hud-top-left">
+        <span class="hud-label" id="hud-year">1945</span>
+      </div>
+      <div id="hud-top-right">
+        <span class="hud-param" id="hud-rot">0 rot</span>
+        <span class="hud-param" id="hud-scale">5 scale</span>
+        <span class="hud-param" id="hud-speed">5 speed</span>
+      </div>
+      <div id="hud-center">
+        <h1 id="hud-name">SELECT<br>CARD</h1>
+      </div>
+      <div id="hud-bottom-left">
+        <span class="hud-label" id="hud-role">programmer</span>
+      </div>
+      <div id="hud-bottom-right">
+        <span class="hud-label" id="hud-shape-label">—</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Control Panel Toggle -->
+  <button id="panel-toggle" aria-label="Toggle control panel">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+  <!-- Simulator Control Panel -->
+  <aside id="control-panel" class="panel-closed">
+    <div id="panel-inner">
+      <header id="panel-header">
+        <h2>ENIAC Simulator</h2>
+        <span class="panel-subtitle">Hardware Control Emulation</span>
+      </header>
+
+      <!-- Card Selection (NFC Simulation) -->
+      <section class="control-section" id="section-card">
+        <h3 class="section-title">NFC Card</h3>
+        <p class="section-desc">Select a programmer card</p>
+        <div id="card-grid">
+          <button class="card-btn" data-person="mcnulty" data-color="#FFD600" title="Kay McNulty">
+            <span class="card-swatch" style="background:#FFD600"></span>
+            <span class="card-name">Kay McNulty</span>
+          </button>
+          <button class="card-btn" data-person="jennings" data-color="#FF6D00" title="Betty Jean Jennings">
+            <span class="card-swatch" style="background:#FF6D00"></span>
+            <span class="card-name">Betty Jean Jennings</span>
+          </button>
+          <button class="card-btn" data-person="snyder" data-color="#FF1744" title="Betty Snyder">
+            <span class="card-swatch" style="background:#FF1744"></span>
+            <span class="card-name">Betty Snyder</span>
+          </button>
+          <button class="card-btn" data-person="wescoff" data-color="#2979FF" title="Marlyn Wescoff">
+            <span class="card-swatch" style="background:#2979FF"></span>
+            <span class="card-name">Marlyn Wescoff</span>
+          </button>
+          <button class="card-btn" data-person="bilas" data-color="#00E676" title="Frances Bilas">
+            <span class="card-swatch" style="background:#00E676"></span>
+            <span class="card-name">Frances Bilas</span>
+          </button>
+          <button class="card-btn" data-person="lichterman" data-color="#D500F9" title="Ruth Lichterman">
+            <span class="card-swatch" style="background:#D500F9"></span>
+            <span class="card-name">Ruth Lichterman</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Shape Selection (Cable Connection) -->
+      <section class="control-section" id="section-shape">
+        <h3 class="section-title">Cable → Shape</h3>
+        <p class="section-desc">Connect cable to a shape module</p>
+        <div id="shape-grid">
+          <button class="shape-btn" data-shape="circle" title="Circle">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Circle</span>
+          </button>
+          <button class="shape-btn" data-shape="square" title="Square">
+            <svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Square</span>
+          </button>
+          <button class="shape-btn" data-shape="triangle" title="Triangle">
+            <svg viewBox="0 0 40 40"><polygon points="20,4 36,36 4,36" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Triangle</span>
+          </button>
+          <button class="shape-btn" data-shape="heart" title="Heart">
+            <svg viewBox="0 0 40 40"><path d="M20 35 C10 25 2 18 2 12 2 6 7 2 12 2 15 2 18 4 20 7 22 4 25 2 28 2 33 2 38 6 38 12 38 18 30 25 20 35Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span>Heart</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Parameter Controls -->
+      <section class="control-section" id="section-params">
+        <h3 class="section-title">Parameters</h3>
+        <p class="section-desc">Adjust shape behavior</p>
+
+        <div class="param-control">
+          <label for="ctrl-speed">
+            <span class="param-label">Speed</span>
+            <output class="param-value" id="val-speed">5</output>
+          </label>
+          <input type="range" id="ctrl-speed" min="0" max="10" value="5" step="0.1">
+        </div>
+
+        <div class="param-control">
+          <label for="ctrl-size">
+            <span class="param-label">Size</span>
+            <output class="param-value" id="val-size">5</output>
+          </label>
+          <input type="range" id="ctrl-size" min="1" max="10" value="5" step="0.1">
+        </div>
+
+        <div class="param-control">
+          <label for="ctrl-amount">
+            <span class="param-label">Amount</span>
+            <output class="param-value" id="val-amount">12</output>
+          </label>
+          <input type="range" id="ctrl-amount" min="1" max="50" value="12" step="1">
+        </div>
+
+        <div class="param-control">
+          <label for="ctrl-rotate">
+            <span class="param-label">Rotate</span>
+            <output class="param-value" id="val-rotate">0</output>
+          </label>
+          <input type="range" id="ctrl-rotate" min="0" max="10" value="0" step="0.1">
+        </div>
+      </section>
+
+      <!-- Quick Info -->
+      <footer id="panel-footer">
+        <p>Prototype v0.1 — Master Project</p>
+      </footer>
+    </div>
+  </aside>
+
+  <script src="engine.js" type="module"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
